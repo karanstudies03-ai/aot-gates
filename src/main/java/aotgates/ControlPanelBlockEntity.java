@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -57,15 +58,34 @@ public class ControlPanelBlockEntity extends BlockEntity {
         anchor = tag.contains("Anchor") ? BlockPos.of(tag.getLong("Anchor")) : null;
     }
 
-    /** Right-click: reverse if moving, otherwise open when closed / close when open. */
+    /** Right-click: reverse if moving, otherwise close if the gate is raised / open if it is down. */
     public void toggle(Level level, BlockPos pos, Player player) {
         int dir;
         if (moveDir != 0) {
             dir = -moveDir;
         } else {
-            dir = level.getBlockState(pos).getValue(ControlPanelBlock.LIT) ? -1 : 1;
+            dir = canMoveDown(level, pos) ? -1 : 1;
         }
         command(level, pos, dir, player);
+    }
+
+    /** True if the gate is raised (something free under its lowest blocks). Works the same from any panel. */
+    private boolean canMoveDown(Level level, BlockPos origin) {
+        if (!locateGate(level, origin)) {
+            return false;
+        }
+        List<BlockPos> gate = collect(level);
+        Set<BlockPos> members = new HashSet<>(gate);
+        for (BlockPos p : gate) {
+            BlockPos below = p.below();
+            if (members.contains(below)) {
+                continue;
+            }
+            if (!level.getBlockState(below).canBeReplaced()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void command(Level level, BlockPos pos, int dir, Player player) {
@@ -75,11 +95,11 @@ public class ControlPanelBlockEntity extends BlockEntity {
             }
             return;
         }
+        stopOtherPanels(level, pos);
         moveDir = dir;
         cooldown = 0;
-        BlockState state = level.getBlockState(pos);
-        if (dir > 0 && !state.getValue(ControlPanelBlock.LIT)) {
-            level.setBlock(pos, state.setValue(ControlPanelBlock.LIT, true), 3);
+        if (dir > 0) {
+            setAllLit(level, pos, true);
         }
         level.playSound(null, anchor, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0f, 0.5f);
         if (player != null) {
@@ -140,13 +160,47 @@ public class ControlPanelBlockEntity extends BlockEntity {
     private void finish(Level level, BlockPos pos) {
         int dir = moveDir;
         moveDir = 0;
-        BlockState state = level.getBlockState(pos);
-        if (dir < 0 && state.is(ModBlocks.CONTROL_PANEL) && state.getValue(ControlPanelBlock.LIT)) {
-            level.setBlock(pos, state.setValue(ControlPanelBlock.LIT, false), 3);
+        if (dir < 0) {
+            setAllLit(level, pos, false);
         }
         BlockPos at = anchor != null ? anchor : pos;
         level.playSound(null, at, dir < 0 ? SoundEvents.ANVIL_LAND : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0f, 0.6f);
         setChanged();
+    }
+
+    /** Calls the action for every control panel within the search area (this one included). */
+    private void forEachPanel(Level level, BlockPos origin, Consumer<BlockPos> action) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -SEARCH_XZ; dx <= SEARCH_XZ; dx++) {
+            for (int dy = -SEARCH_Y; dy <= SEARCH_Y; dy++) {
+                for (int dz = -SEARCH_XZ; dz <= SEARCH_XZ; dz++) {
+                    cursor.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                    if (level.hasChunkAt(cursor) && level.getBlockState(cursor).getBlock() instanceof ControlPanelBlock) {
+                        action.accept(cursor.immutable());
+                    }
+                }
+            }
+        }
+    }
+
+    /** Two panels (e.g. in neighbouring rooms) must never drive the same gate at once. */
+    private void stopOtherPanels(Level level, BlockPos self) {
+        forEachPanel(level, self, p -> {
+            if (!p.equals(self) && level.getBlockEntity(p) instanceof ControlPanelBlockEntity other) {
+                other.moveDir = 0;
+                other.setChanged();
+            }
+        });
+    }
+
+    /** Keeps the status lamp of every panel in sync. */
+    private void setAllLit(Level level, BlockPos self, boolean lit) {
+        forEachPanel(level, self, p -> {
+            BlockState st = level.getBlockState(p);
+            if (st.getValue(ControlPanelBlock.LIT) != lit) {
+                level.setBlock(p, st.setValue(ControlPanelBlock.LIT, lit), 3);
+            }
+        });
     }
 
     /** Finds (and remembers) a block of the nearest gate. */
