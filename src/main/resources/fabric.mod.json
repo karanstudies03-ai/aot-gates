@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "aotgates",
+	"version": "${version}",
+	"name": "AoT District Gates",
+	"description": "Adds functional sliding gates and control rooms to the wall districts of Danny's AoT.",
+	"authors": [],
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"aotgates.AotGates"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.9",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"dannys-aot": "*"
+	}
+}

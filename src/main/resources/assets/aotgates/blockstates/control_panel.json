@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "lit=false,powered=false": { "model": "aotgates:block/control_panel" },
+    "lit=false,powered=true":  { "model": "aotgates:block/control_panel" },
+    "lit=true,powered=false":  { "model": "aotgates:block/control_panel_lit" },
+    "lit=true,powered=true":   { "model": "aotgates:block/control_panel_lit" }
+  }
+}

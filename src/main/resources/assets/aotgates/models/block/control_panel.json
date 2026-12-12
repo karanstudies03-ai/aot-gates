@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "aotgates:block/gate_panel",
+    "down": "aotgates:block/gate_panel", "up": "aotgates:block/gate_panel",
+    "east": "aotgates:block/control_panel", "west": "aotgates:block/control_panel",
+    "north": "aotgates:block/control_panel", "south": "aotgates:block/control_panel"
+  }
+}
