@@ -2,6 +2,7 @@
   "block.aotgates.gate_panel": "District Gate Panel",
   "block.aotgates.gate_crest": "District Gate Crest Panel",
   "block.aotgates.control_panel": "Gate Control Panel",
+  "entity.aotgates.citizen": "Citizen",
   "message.aotgates.opening": "Gate opening...",
   "message.aotgates.closing": "Gate closing...",
   "message.aotgates.no_gate": "No gate found near this control panel."

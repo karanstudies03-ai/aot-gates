@@ -2,14 +2,17 @@
 	"schemaVersion": 1,
 	"id": "aotgates",
 	"version": "${version}",
-	"name": "AoT District Gates",
-	"description": "Adds functional sliding gates and control rooms to the wall districts of Danny's AoT.",
+	"name": "AoT District Gates & Citizens",
+	"description": "Adds functional sliding gates with control rooms and player-like citizens to the districts of Danny's AoT.",
 	"authors": [],
 	"license": "All-Rights-Reserved",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
 			"aotgates.AotGates"
+		],
+		"client": [
+			"aotgates.client.AotGatesClient"
 		]
 	},
 	"depends": {

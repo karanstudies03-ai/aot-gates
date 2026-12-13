@@ -8,5 +8,7 @@ public class AotGates implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.init();
+        ModEntities.init();
+        aotgates.citizen.CitizenReplacer.init();
     }
 }
