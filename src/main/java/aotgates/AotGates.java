@@ -10,5 +10,6 @@ public class AotGates implements ModInitializer {
         ModBlocks.init();
         ModEntities.init();
         aotgates.citizen.CitizenReplacer.init();
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register(aotgates.citizen.RoadCommand::register);
     }
 }

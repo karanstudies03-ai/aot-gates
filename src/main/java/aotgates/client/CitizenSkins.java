@@ -16,11 +16,11 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * 40 bundled skins plus any 64x64 .png you drop into  .minecraft/config/aotgates/skins/
+ * 144 bundled skins (slim 3px-arm layout) plus any 64x64 slim-arm .png you drop into  .minecraft/config/aotgates/skins/
  * A citizen's skin is chosen from its UUID, so it never changes.
  */
 public final class CitizenSkins {
-    public static final int BUNDLED = 40;
+    public static final int BUNDLED = 144;
     private static final List<ResourceLocation> SKINS = new ArrayList<>();
     private static boolean loaded = false;
 
@@ -31,7 +31,7 @@ public final class CitizenSkins {
         loaded = true;
         for (int i = 0; i < BUNDLED; i++) {
             SKINS.add(ResourceLocation.fromNamespaceAndPath(AotGates.MOD_ID,
-                    String.format("textures/entity/citizen/skin_%02d.png", i)));
+                    String.format("textures/entity/citizen/skin_%03d.png", i)));
         }
         Path dir = FabricLoader.getInstance().getConfigDir().resolve("aotgates").resolve("skins");
         try {

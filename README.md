@@ -4,7 +4,7 @@ Fabric 1.21.1 / Java 21. Adds a sliding wall gate + control rooms to all three w
 
 ## Build
     ./gradlew build          # Windows: gradlew.bat build
-The jar is `build/libs/aot-gates-1.1.0.jar`. Put it in your `mods` folder next to
+The jar is `build/libs/aot-gates-1.2.0.jar`. Put it in your `mods` folder next to
 Danny's AoT (and its dependencies: Fabric API, GeckoLib, Player Animation Library).
 
 ## Test
@@ -27,12 +27,22 @@ Danny's AoT (and its dependencies: Fabric API, GeckoLib, Player Animation Librar
     python3 tools/patch_gates.py /path/to/dannys-aot-2_6_0.jar
     python3 tools/make_textures.py
 
-## Citizens (stage 1)
+## Citizens
 * Every vanilla villager that appears in the Danny's AoT dimensions (`dannys-aot:paradis`, `dannys-aot:paths`)
   is swapped, with all its data (same UUID, beds, trades, titan powers), for an `aotgates:citizen`.
-  A citizen is a villager underneath but is drawn with the player model and its own skin.
-* 40 skins are bundled. Add your own: put 64x64 `.png` skins in `.minecraft/config/aotgates/skins/`
-  (classic 4px-arm layout) and restart the game.
+  A citizen is a villager underneath but is drawn with the (slim-arm) player model and its own skin.
+* Skins: 144 bundled (imported from All-the-Skins-v1_9.mcpack with `tools/import_skins.py`).
+  Your own: put 64x64 slim-arm `.png` skins in `.minecraft/config/aotgates/skins/` and restart.
+  The skins are not mine to publish: keep the GitHub repo private.
 * Test: `/summon aotgates:citizen ~ ~ ~`
-* `tools/make_skins.py` regenerates the bundled skins.
-* Not done yet (next stages): day/night routine, road walking, chat groups, market stalls, population by beds.
+
+### Stage 2: daily routine
+* Day: a citizen with free time walks along the roads. At every stop it looks left / straight / right
+  (rarely back), prefers the directions where the road continues, and picks one by weighted chance.
+  Then it pauses 2-10 s and decides again. If it is not on a road it first walks to the nearest road.
+  It never goes farther than 80 blocks from its bed (or where it first stood).
+* Night: the normal villager REST activity sends it to its bed.
+* Which blocks are "road": `.minecraft/config/aotgates/roads.txt`. Stand on a road and run `/aotroad`
+  (shows the block and whether it counts), `/aotroad add` (adds it), `/aotroad list`.
+* Villagers with a job site keep their vanilla work routine.
+* Next stages: chat groups, market stalls + sellers, population by beds.
