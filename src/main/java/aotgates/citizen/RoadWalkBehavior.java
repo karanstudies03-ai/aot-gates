@@ -1,6 +1,7 @@
 package aotgates.citizen;
 
 import com.google.common.collect.ImmutableMap;
+import aotgates.market.MarketManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.Behavior;
@@ -28,7 +29,8 @@ public class RoadWalkBehavior extends Behavior<Villager> {
             return false;
         }
         return !villager.isBaby() && !villager.isTrading() && !villager.isSleeping()
-                && villager.onGround() && level.getGameTime() >= citizen.nextRoadMoveTime;
+                && villager.onGround() && CitizenEntity.isDaytime(level)
+                && level.getGameTime() >= citizen.nextRoadMoveTime && citizen.chatUntil <= level.getGameTime();
     }
 
     @Override
@@ -42,15 +44,20 @@ public class RoadWalkBehavior extends Behavior<Villager> {
 
     @Override
     protected boolean canStillUse(ServerLevel level, Villager villager, long gameTime) {
-        return villager.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET) && !villager.isTrading();
+        return villager.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET) && !villager.isTrading()
+                && CitizenEntity.isDaytime(level);
     }
 
     @Override
     protected void stop(ServerLevel level, Villager villager, long gameTime) {
         villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         if (villager instanceof CitizenEntity citizen) {
-            // pause 2 to 10 seconds, then decide again
-            citizen.nextRoadMoveTime = gameTime + 40 + level.getRandom().nextInt(160);
+            // pause 2-10 s (4-16 s at the market, where people linger), then decide again
+            long pause = 40 + level.getRandom().nextInt(160);
+            if (MarketManager.nearestMarket(level, villager.blockPosition(), 14) != null) {
+                pause = 80 + level.getRandom().nextInt(240);
+            }
+            citizen.nextRoadMoveTime = Math.max(citizen.nextRoadMoveTime, gameTime + pause);
         }
     }
 }

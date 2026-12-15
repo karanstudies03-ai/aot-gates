@@ -14,12 +14,17 @@ import net.minecraft.world.level.Level;
 
 /**
  * A villager (beds, trading, titan powers from Danny's AoT all keep working) that is drawn as a player and
- * has its own daytime routine: walk the roads, choosing left / straight / right at every stop.
+ * has its own daytime routine: walk the roads (choosing left / straight / right at every stop), chat in groups,
+ * and visit the market. Villagers with a job site (the market stalls) work there as usual.
  * Night: the vanilla REST activity sends it to its bed.
  */
 public class CitizenEntity extends Villager {
     /** Game time before which the citizen will not start a new walk (short pause between walks). */
     public long nextRoadMoveTime = 0;
+    /** Chatting: until when, with whom, and when the next chat may start. */
+    public long chatUntil = 0;
+    public long nextChatTime = 0;
+    public CitizenEntity chatTarget;
     private Direction heading;
     private BlockPos anchor;
 
@@ -42,6 +47,11 @@ public class CitizenEntity extends Villager {
     public void refreshBrain(ServerLevel level) {
         super.refreshBrain(level);
         CitizenBrain.addBehaviors(this.getBrain());
+    }
+
+    /** Vanilla villagers go to bed at 12000, so "day" for the daily routine is the first half of the cycle. */
+    public static boolean isDaytime(Level level) {
+        return level.getDayTime() % 24000L < 12000L;
     }
 
     public Direction getHeading() {

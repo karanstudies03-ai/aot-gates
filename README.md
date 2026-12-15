@@ -4,7 +4,7 @@ Fabric 1.21.1 / Java 21. Adds a sliding wall gate + control rooms to all three w
 
 ## Build
     ./gradlew build          # Windows: gradlew.bat build
-The jar is `build/libs/aot-gates-1.2.0.jar`. Put it in your `mods` folder next to
+The jar is `build/libs/aot-gates-1.3.0.jar`. Put it in your `mods` folder next to
 Danny's AoT (and its dependencies: Fabric API, GeckoLib, Player Animation Library).
 
 ## Test
@@ -45,4 +45,16 @@ Danny's AoT (and its dependencies: Fabric API, GeckoLib, Player Animation Librar
 * Which blocks are "road": `.minecraft/config/aotgates/roads.txt`. Stand on a road and run `/aotroad`
   (shows the block and whether it counts), `/aotroad add` (adds it), `/aotroad list`.
 * Villagers with a job site keep their vanilla work routine.
-* Next stages: chat groups, market stalls + sellers, population by beds.
+
+### Stage 3: market and chatting
+* **Market:** when citizens appear in a village, a market square is built on flat ground next to the village centre
+  (17x17 plaza, bell in the middle, 4 stalls, lamp posts). Where the markets are is stored in the world
+  (`data/aotgates_markets.dat`); each village gets one. Only existing flat ground is used: if a village has no
+  flat 17x17 spot within 40 blocks it gets no market.
+* **Sellers:** the stalls hold a composter, a smoker, a barrel and a composter = farmer / butcher / fisherman job sites.
+  Citizens without a job claim them by themselves and sell food (normal villager trading).
+* **Crowd:** the bell is the villagers' meeting point, so in the afternoon they gather there (vanilla behaviour).
+  In addition, walks drift towards the market, citizens go on shopping trips to it and linger longer there.
+* **Chatting:** in the day a citizen may walk up to a neighbour or a small group (max 4), face them and talk for
+  10-30 seconds with arm gestures and murmurs.
+* Next stage: population according to beds.

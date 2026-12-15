@@ -1,5 +1,6 @@
 package aotgates.citizen;
 
+import aotgates.market.MarketManager;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -31,6 +32,16 @@ public final class RoadPlanner {
 
         BlockPos feetHere = standableNear(level, here);
         boolean onRoad = feetHere != null && isRoad(level, feetHere);
+
+        // the market draws people: now and then a shopping trip, and walks drift towards it
+        BlockPos market = MarketManager.nearestMarket(level, here, 110);
+        if (market != null && horizontal(here, market) > 10 && rnd.nextFloat() < 0.3f) {
+            BlockPos spot = standableNear(level, market.offset(rnd.nextInt(11) - 5, 0, rnd.nextInt(11) - 5));
+            if (spot != null && spot.distSqr(anchor) <= LEASH_SQ && reachable(c, spot)) {
+                c.setHeading(directionToward(here, spot, c.getHeading()));
+                return spot;
+            }
+        }
         if (!onRoad) {
             BlockPos road = findNearestRoad(level, here, 20);
             if (road != null && road.distSqr(anchor) <= LEASH_SQ && reachable(c, road)) {
@@ -57,6 +68,16 @@ public final class RoadPlanner {
             if (onRoad && road < 0.4) {
                 w *= 0.1; // on a road: stay on roads
             }
+            if (market != null) {
+                double d0 = horizontal(here, market);
+                double d1 = horizontal(target, market);
+                if (d0 > 14) {
+                    double gain = (d0 - d1) / Math.max(1, dist);              // -1 .. 1
+                    w *= Math.max(0.1, 1.0 + 1.2 * gain);                      // far away: drift towards the market
+                } else if (d1 > 16) {
+                    w *= 0.35;                                                 // at the market: stay around it
+                }
+            }
             if (!reachable(c, target)) {
                 continue;
             }
@@ -78,6 +99,12 @@ public final class RoadPlanner {
             }
         }
         return null;
+    }
+
+    private static double horizontal(BlockPos a, BlockPos b) {
+        double dx = a.getX() - b.getX();
+        double dz = a.getZ() - b.getZ();
+        return Math.sqrt(dx * dx + dz * dz);
     }
 
     private static boolean reachable(CitizenEntity c, BlockPos target) {

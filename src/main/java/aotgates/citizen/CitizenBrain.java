@@ -8,7 +8,7 @@ import net.minecraft.world.entity.schedule.Activity;
 public final class CitizenBrain {
     /** Adds the citizen behaviours on top of the vanilla villager brain. */
     public static void addBehaviors(Brain<Villager> brain) {
-        brain.addActivity(Activity.IDLE, 0, ImmutableList.of(new RoadWalkBehavior()));
+        brain.addActivity(Activity.IDLE, 0, ImmutableList.of(new ChatBehavior(), new RoadWalkBehavior()));
     }
 
     private CitizenBrain() {}
